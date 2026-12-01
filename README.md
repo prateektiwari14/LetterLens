@@ -1,5 +1,7 @@
 # LetterLens Backend
 
+[![.NET](https://github.com/prateektiwari14/LetterLens/actions/workflows/BuildPipeline.yml/badge.svg?branch=master)](https://github.com/prateektiwari14/LetterLens/actions/workflows/BuildPipeline.yml)
+
 LetterLens explains official documents (government, insurance, bank, rental, tax, employment letters) in plain language. A user uploads a PDF or pastes text; an Azure AI Foundry GPT-4.1 mini deployment returns a structured explanation: document type, sender, original language, summary, dates, actions, consequences, suggested next step and response, and uncertainties. Output languages: English (`en`), Dutch (`nl`), German (`de`), French (`fr`), Spanish (`es`), Hindi (`hi`).
 
 ## Architecture
