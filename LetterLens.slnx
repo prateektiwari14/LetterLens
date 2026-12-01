@@ -1,4 +1,88 @@
-<Solution>
-  <Project Path="LetterLens.Api.Tests/LetterLens.Api.Tests.csproj" />
+﻿<Solution>
+  
+  <Folder Name="/frontend/LetterLens.Web/">
+    <File Path="frontend/LetterLens.Web/.env.example" />
+    <File Path="frontend/LetterLens.Web/.gitignore" />
+    <File Path="frontend/LetterLens.Web/AGENTS.md" />
+    <File Path="frontend/LetterLens.Web/eslint.config.mjs" />
+    <File Path="frontend/LetterLens.Web/next-env.d.ts" />
+    <File Path="frontend/LetterLens.Web/next.config.ts" />
+    <File Path="frontend/LetterLens.Web/package-lock.json" />
+    <File Path="frontend/LetterLens.Web/package.json" />
+    <File Path="frontend/LetterLens.Web/postcss.config.mjs" />
+    <File Path="frontend/LetterLens.Web/README.md" />
+    <File Path="frontend/LetterLens.Web/tsconfig.json" />
+  </Folder>
+  <Folder Name="/frontend/LetterLens.Web/app/">
+    <File Path="frontend/LetterLens.Web/app/favicon.ico" />
+    <File Path="frontend/LetterLens.Web/app/globals.css" />
+    <File Path="frontend/LetterLens.Web/app/help-page.tsx" />
+    <File Path="frontend/LetterLens.Web/app/layout.tsx" />
+    <File Path="frontend/LetterLens.Web/app/page.tsx" />
+  </Folder>
+  <Folder Name="/frontend/LetterLens.Web/app/help/">
+    <File Path="frontend/LetterLens.Web/app/help/page.tsx" />
+  </Folder>
+  <Folder Name="/frontend/LetterLens.Web/components/">
+    <File Path="frontend/LetterLens.Web/components/ActionItems.tsx" />
+    <File Path="frontend/LetterLens.Web/components/AnalysisHeader.tsx" />
+    <File Path="frontend/LetterLens.Web/components/AnalysisLoading.tsx" />
+    <File Path="frontend/LetterLens.Web/components/AnalysisResults.tsx" />
+    <File Path="frontend/LetterLens.Web/components/AnalyzeButton.tsx" />
+    <File Path="frontend/LetterLens.Web/components/AppHeader.tsx" />
+    <File Path="frontend/LetterLens.Web/components/AppShell.tsx" />
+    <File Path="frontend/LetterLens.Web/components/AppSidebar.tsx" />
+    <File Path="frontend/LetterLens.Web/components/ConfirmationDialog.tsx" />
+    <File Path="frontend/LetterLens.Web/components/ConsequencesSection.tsx" />
+    <File Path="frontend/LetterLens.Web/components/CopyButton.tsx" />
+    <File Path="frontend/LetterLens.Web/components/DocumentTextInput.tsx" />
+    <File Path="frontend/LetterLens.Web/components/DocumentUpload.tsx" />
+    <File Path="frontend/LetterLens.Web/components/DocumentWorkspace.tsx" />
+    <File Path="frontend/LetterLens.Web/components/DownloadMenu.tsx" />
+    <File Path="frontend/LetterLens.Web/components/EmptyState.tsx" />
+    <File Path="frontend/LetterLens.Web/components/ErrorMessage.tsx" />
+    <File Path="frontend/LetterLens.Web/components/EvidenceSection.tsx" />
+    <File Path="frontend/LetterLens.Web/components/FormattedText.tsx" />
+    <File Path="frontend/LetterLens.Web/components/ImportantDates.tsx" />
+    <File Path="frontend/LetterLens.Web/components/LanguageSelector.tsx" />
+    <File Path="frontend/LetterLens.Web/components/Logo.tsx" />
+    <File Path="frontend/LetterLens.Web/components/PrivacyNotice.tsx" />
+    <File Path="frontend/LetterLens.Web/components/SuggestedNextStep.tsx" />
+    <File Path="frontend/LetterLens.Web/components/SuggestedResponse.tsx" />
+    <File Path="frontend/LetterLens.Web/components/SummaryCard.tsx" />
+    <File Path="frontend/LetterLens.Web/components/UncertaintiesSection.tsx" />
+  </Folder>
+  <Folder Name="/frontend/LetterLens.Web/components/ui/">
+    <File Path="frontend/LetterLens.Web/components/ui/Badge.tsx" />
+    <File Path="frontend/LetterLens.Web/components/ui/Button.tsx" />
+    <File Path="frontend/LetterLens.Web/components/ui/Card.tsx" />
+  </Folder>
+  <Folder Name="/frontend/LetterLens.Web/hooks/">
+    <File Path="frontend/LetterLens.Web/hooks/useAnalysis.tsx" />
+    <File Path="frontend/LetterLens.Web/hooks/useCopy.ts" />
+  </Folder>
+  <Folder Name="/frontend/LetterLens.Web/lib/">
+    <File Path="frontend/LetterLens.Web/lib/configuration.ts" />
+    <File Path="frontend/LetterLens.Web/lib/report.ts" />
+    <File Path="frontend/LetterLens.Web/lib/utils.ts" />
+    <File Path="frontend/LetterLens.Web/lib/validation.ts" />
+  </Folder>
+  <Folder Name="/frontend/LetterLens.Web/public/">
+    <File Path="frontend/LetterLens.Web/public/file.svg" />
+    <File Path="frontend/LetterLens.Web/public/globe.svg" />
+    <File Path="frontend/LetterLens.Web/public/next.svg" />
+    <File Path="frontend/LetterLens.Web/public/vercel.svg" />
+    <File Path="frontend/LetterLens.Web/public/window.svg" />
+  </Folder>
+  <Folder Name="/frontend/LetterLens.Web/services/">
+    <File Path="frontend/LetterLens.Web/services/analysisApi.ts" />
+    <File Path="frontend/LetterLens.Web/services/apiClient.ts" />
+  </Folder>
+  <Folder Name="/frontend/LetterLens.Web/types/">
+    <File Path="frontend/LetterLens.Web/types/analysis.ts" />
+    <File Path="frontend/LetterLens.Web/types/apiErrors.ts" />
+  </Folder>
+<Project Path="LetterLens.Api.Tests/LetterLens.Api.Tests.csproj" />
   <Project Path="LetterLens.Api/LetterLens.Api.csproj" />
 </Solution>
+
