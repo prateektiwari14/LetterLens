@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="LetterLens.Api.Tests/LetterLens.Api.Tests.csproj" />
+  <Project Path="LetterLens.Api/LetterLens.Api.csproj" />
+</Solution>
