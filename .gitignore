@@ -484,3 +484,5 @@ $RECYCLE.BIN/
 # Local settings (may contain secrets)
 appsettings.Development.json
 **/appsettings.Development.json
+/frontend/LetterLens.Web/AGENTS.md
+/frontend/LetterLens.Web/README.md
