@@ -1,34 +1,39 @@
+"use client";
+
 import { FormattedText } from "@/components/FormattedText";
+import { Button } from "@/components/ui/Button";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { CopyButton } from "@/components/CopyButton";
-import { BookOpenText, Zap } from "lucide-react";
+import { BookOpenText, ChevronDown, ChevronUp } from "lucide-react";
+import { useState } from "react";
 
-export function SummaryCard({ summary }: { summary: string }) {
+export function DocumentMeaning({ summary, explanation }: { summary: string; explanation: string }) {
+  const [open, setOpen] = useState(false);
   return (
-    <Card className="border-indigo-200 bg-gradient-to-br from-indigo-50/70 to-white" aria-labelledby="summary-h">
+    <Card aria-labelledby="meaning-h">
       <CardHeader
-        id="summary-h"
-        icon={<Zap className="h-4 w-4" />}
-        title="At a glance"
-        description="What this document is about"
-        action={<CopyButton id="summary" text={summary} label="Copy summary" />}
+        id="meaning-h"
+        icon={<BookOpenText className="h-4 w-4" />}
+        title="What this document means"
+        description="In plain language"
+        action={<CopyButton id="meaning" text={`${summary}\n\n${explanation}`} label="Copy" />}
       />
       <p className="text-lg leading-8 text-foreground">{summary}</p>
+      <div id="meaning-detail" className={open ? "mt-4 border-t border-border pt-4" : "hidden print:mt-4 print:block"}>
+        <FormattedText text={explanation} />
+      </div>
+      <Button
+        variant="ghost"
+        size="sm"
+        className="mt-3 print:hidden"
+        aria-expanded={open}
+        aria-controls="meaning-detail"
+        onClick={() => setOpen((o) => !o)}
+      >
+        {open ? <ChevronUp className="h-4 w-4" aria-hidden="true" /> : <ChevronDown className="h-4 w-4" aria-hidden="true" />}
+        {open ? "Hide detailed explanation" : "Show detailed explanation"}
+      </Button>
     </Card>
   );
 }
 
-export function ExplanationSection({ explanation }: { explanation: string }) {
-  return (
-    <Card aria-labelledby="explanation-h">
-      <CardHeader
-        id="explanation-h"
-        icon={<BookOpenText className="h-4 w-4" />}
-        title="In plain language"
-        description="What this means for you"
-        action={<CopyButton id="explanation" text={explanation} label="Copy explanation" />}
-      />
-      <FormattedText text={explanation} />
-    </Card>
-  );
-}

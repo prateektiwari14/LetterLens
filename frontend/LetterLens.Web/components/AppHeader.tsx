@@ -31,10 +31,11 @@ export function AppHeader({
           <Link href="/" aria-label="LetterLens home"><Logo /></Link>
         </div>
         <nav aria-label="Primary" className="hidden items-center gap-1 text-sm md:flex">
-          <Link href="/" className="rounded-lg px-3 py-2 hover:bg-slate-100">Workspace</Link>
+          <Link href="/" className="rounded-lg px-3 py-2 hover:bg-slate-100">Understand</Link>
+          <Link href="/ask" className="rounded-lg px-3 py-2 hover:bg-slate-100">Ask</Link>
+          <Link href="/compare" className="rounded-lg px-3 py-2 hover:bg-slate-100">Compare</Link>
           <Link href="/help#how-it-works" className="rounded-lg px-3 py-2 hover:bg-slate-100">Help</Link>
           <Link href="/help#privacy" className="rounded-lg px-3 py-2 hover:bg-slate-100">Privacy</Link>
-          <Link href="/help#about" className="rounded-lg px-3 py-2 hover:bg-slate-100">About</Link>
         </nav>
         <Button onClick={onNewAnalysis} size="sm">
           <Plus className="h-4 w-4" aria-hidden="true" />

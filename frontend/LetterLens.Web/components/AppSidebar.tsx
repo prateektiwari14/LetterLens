@@ -1,11 +1,17 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { FileText, FolderOpen, HelpCircle, Info, Lock, Plus } from "lucide-react";
+import { FileText, GitCompare, HelpCircle, Info, Lock, MessageSquare, Plus, ScrollText } from "lucide-react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+export const CAPABILITIES = [
+  { href: "/", label: "Understand a document", icon: ScrollText },
+  { href: "/ask", label: "Ask your document", icon: MessageSquare },
+  { href: "/compare", label: "Compare documents", icon: GitCompare },
+];
 
 const links = [
-  { href: "/", label: "My workspace", icon: FolderOpen },
   { href: "/help#how-it-works", label: "How it works", icon: HelpCircle },
   { href: "/help#supported-documents", label: "Supported documents", icon: FileText },
   { href: "/help#privacy", label: "Privacy and security", icon: Lock },
@@ -21,6 +27,7 @@ export function AppSidebar({
   onNavigate: () => void;
   onNewAnalysis: () => void;
 }) {
+  const pathname = usePathname();
   return (
     <>
       {open && <div className="fixed inset-0 top-16 z-20 bg-slate-900/30 lg:hidden" onClick={onNavigate} aria-hidden="true" />}
@@ -40,6 +47,25 @@ export function AppSidebar({
             <Plus className="h-4 w-4" aria-hidden="true" />
             New analysis
           </button>
+          {CAPABILITIES.map(({ href, label, icon: Icon }) => {
+            const active = pathname === href;
+            return (
+              <Link
+                key={href}
+                href={href}
+                onClick={onNavigate}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm",
+                  active ? "bg-slate-100 font-semibold text-primary" : "text-slate-700 hover:bg-slate-100",
+                )}
+              >
+                <Icon className={cn("h-4 w-4", active ? "text-accent" : "text-muted")} aria-hidden="true" />
+                {label}
+              </Link>
+            );
+          })}
+          <div className="my-2 border-t border-border" role="separator" />
           {links.map(({ href, label, icon: Icon }) => (
             <Link
               key={label}
@@ -53,7 +79,7 @@ export function AppSidebar({
           ))}
         </nav>
         <p className="mt-6 px-3 text-xs leading-relaxed text-muted">
-          Analyses are not saved. Results exist only in this browser tab until you close or reset it.
+          Documents, answers and comparisons are not saved. They exist only in this browser tab until you close or reset it.
         </p>
       </aside>
     </>

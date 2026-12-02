@@ -9,16 +9,14 @@ namespace LetterLens.Api.Controllers;
 [Route("api/analysis")]
 public sealed class AnalysisController(IDocumentAnalysisService analysisService, ILogger<AnalysisController> logger) : ControllerBase
 {
-    private const long MaxRequestBytes = 11 * 1024 * 1024;
-
-    /// <summary>Explains a PDF or pasted text in simple language.</summary>
+    /// <summary>    /// <summary>Explains a PDF, image or pasted text in simple language.</summary>
     /// <remarks>
-    /// Send multipart/form-data with <c>outputLanguage</c> (en, nl, de, fr, es, hi) and either <c>file</c> (PDF, max 10 MB) or <c>text</c> (max 90,000 characters).
-    /// If both are sent, the file is used and the text is ignored.
+    /// Send multipart/form-data with <c>outputLanguage</c> (en, nl, de, fr, es, hi) and either <c>file</c> (PDF, JPG, JPEG, PNG, TIF, TIFF; size and page limits are configurable) or <c>text</c> (max 90,000 characters).
+    /// Scanned PDF pages and images are read with Azure AI Document Intelligence OCR. If both file and text are sent, the file is used and the text is ignored.
+    /// Document content is sent to Azure AI Document Intelligence (OCR, when needed) and Azure AI Foundry (analysis). Nothing is stored.
     /// </remarks>
     [HttpPost]
     [Consumes("multipart/form-data")]
-    [RequestSizeLimit(MaxRequestBytes)]
     [ProducesResponseType<AnalysisResult>(StatusCodes.Status200OK)]
     [ProducesResponseType<ApiErrorResponse>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ApiErrorResponse>(StatusCodes.Status413PayloadTooLarge)]

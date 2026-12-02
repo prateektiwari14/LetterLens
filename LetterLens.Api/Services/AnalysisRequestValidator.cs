@@ -1,3 +1,4 @@
+using LetterLens.Api.Configuration;
 using LetterLens.Api.Exceptions;
 using LetterLens.Api.Models.Requests;
 
@@ -5,12 +6,12 @@ namespace LetterLens.Api.Services;
 
 public static class AnalysisRequestValidator
 {
-    public const long MaxPdfBytes = 10 * 1024 * 1024;
     public const int MaxTextCharacters = 90_000;
 
     /// <summary>Validates the request and returns the normalized (lower-case) output language code.</summary>
-    public static string Validate(AnalysisRequest request)
+    public static string Validate(AnalysisRequest request, DocumentProcessingOptions? options = null)
     {
+        options ??= new DocumentProcessingOptions();
         if (string.IsNullOrWhiteSpace(request.OutputLanguage))
         {
             throw new DocumentProcessingException("INVALID_OUTPUT_LANGUAGE",
@@ -33,7 +34,7 @@ public static class AnalysisRequestValidator
         // Precedence: when a file is supplied it is used and any text is ignored.
         if (request.File is not null)
         {
-            ValidateFile(request.File);
+            ValidateFile(request.File, options);
         }
         else
         {
@@ -43,23 +44,23 @@ public static class AnalysisRequestValidator
         return code;
     }
 
-    private static void ValidateFile(IFormFile file)
+    public static void ValidateFile(IFormFile file, DocumentProcessingOptions options)
     {
         if (file.Length == 0)
         {
             throw new DocumentProcessingException("EMPTY_DOCUMENT", "The uploaded file is empty.", StatusCodes.Status400BadRequest);
         }
 
-        if (file.Length > MaxPdfBytes)
+        if (file.Length > options.MaxFileBytes)
         {
-            throw new DocumentProcessingException("FILE_TOO_LARGE", "The PDF exceeds the maximum size of 10 MB.", StatusCodes.Status413PayloadTooLarge);
+            throw new DocumentProcessingException("FILE_TOO_LARGE",
+                $"The file exceeds the maximum size of {options.MaxFileBytes / (1024.0 * 1024.0):0.##} MB.", StatusCodes.Status413PayloadTooLarge);
         }
 
-        var isPdfName = string.Equals(Path.GetExtension(file.FileName), ".pdf", StringComparison.OrdinalIgnoreCase);
-        var isPdfType = string.Equals(file.ContentType, "application/pdf", StringComparison.OrdinalIgnoreCase);
-        if (!isPdfName || !isPdfType)
+        if (!DocumentFileTypes.TryResolve(file.FileName, file.ContentType, out _))
         {
-            throw new DocumentProcessingException("UNSUPPORTED_FILE_TYPE", "Only PDF files are supported.", StatusCodes.Status415UnsupportedMediaType);
+            throw new DocumentProcessingException("UNSUPPORTED_FILE_TYPE",
+                $"Unsupported file type. Supported formats: {DocumentFileTypes.SupportedDescription}.", StatusCodes.Status415UnsupportedMediaType);
         }
     }
 

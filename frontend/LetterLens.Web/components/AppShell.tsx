@@ -4,24 +4,30 @@ import { AppHeader } from "@/components/AppHeader";
 import { AppSidebar } from "@/components/AppSidebar";
 import { ConfirmationDialog } from "@/components/ConfirmationDialog";
 import { useAnalysis } from "@/hooks/useAnalysis";
+import { useChat } from "@/hooks/useChat";
+import { useCompare } from "@/hooks/useCompare";
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { hasInput, result, status, reset } = useAnalysis();
+  const { clear: clearChat } = useChat();
+  const { docs, clear: clearCompare } = useCompare();
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
 
   const startNew = () => {
     setMenuOpen(false);
-    if (hasInput || result || status === "loading") setConfirmOpen(true);
+    if (hasInput || result || docs.length > 0 || status === "loading") setConfirmOpen(true);
     else router.push("/");
   };
 
   const confirmNew = () => {
     setConfirmOpen(false);
     reset();
+    clearChat();
+    clearCompare();
     router.push("/");
   };
 
@@ -47,7 +53,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         onConfirm={confirmNew}
         onCancel={() => setConfirmOpen(false)}
       >
-        Your current document and analysis are kept only in this browser tab and will be discarded. They cannot be recovered.
+        Your current documents, analysis and conversation are kept only in this browser tab and will be discarded. They cannot be recovered.
       </ConfirmationDialog>
     </div>
   );

@@ -1,4 +1,4 @@
-import type { AnalysisResult } from "@/types/analysis";
+import type { ActionItem, AnalysisResult } from "@/types/analysis";
 import { formatIsoDate, parseIsoDate } from "@/lib/validation";
 
 export function summaryText(r: AnalysisResult): string {
@@ -9,16 +9,25 @@ export function datesText(r: AnalysisResult): string {
   return r.importantDates
     .map((d) => {
       const parsed = parseIsoDate(d.date);
-      const when = parsed ? formatIsoDate(parsed) : (d.originalDateText ?? "Date not specified");
+      const when = parsed && !d.needsVerification ? formatIsoDate(parsed) : `${d.originalDateText ?? "Date not specified"} (needs verification)`;
       return `- ${when}: ${d.description}${d.pageNumber ? ` (page ${d.pageNumber})` : ""}`;
     })
     .join("\n");
 }
 
+export function actionItemText(a: ActionItem): string {
+  const due = parseIsoDate(a.dueDate);
+  const deadline = due ? formatIsoDate(due) : a.deadline;
+  const kind = a.actionType === "ExplicitRequirement" ? "required by the document" : "suggested by LetterLens";
+  return [
+    `${a.description}`,
+    ...(a.reason ? [`Why it matters: ${a.reason}`] : []),
+    `Type: ${kind}; priority: ${a.priority}${deadline ? `; deadline: ${deadline}` : ""}${a.pageNumber ? `; page ${a.pageNumber}` : ""}`,
+  ].join("\n");
+}
+
 export function actionsText(r: AnalysisResult): string {
-  return r.actionItems
-    .map((a) => `- [${a.priority}] ${a.description}${a.deadline ? ` (deadline: ${a.deadline})` : ""}`)
-    .join("\n");
+  return r.actionItems.map((a) => `- ${actionItemText(a).replace(/\n/g, "\n  ")}`).join("\n");
 }
 
 export function fullReportText(r: AnalysisResult, response?: string): string {
@@ -28,6 +37,7 @@ export function fullReportText(r: AnalysisResult, response?: string): string {
     ...(r.sender ? [`Sender: ${r.sender}`] : []),
     `Original language: ${r.originalLanguage}`,
     `Explanation language: ${r.outputLanguage}`,
+    ...(r.extraction ? [`Text extraction: ${r.extraction.method}, ${r.extraction.pageCount} page(s)`, ...r.extraction.warnings.map((w) => `Warning: ${w}`)] : []),
     "",
     "SUMMARY",
     r.summary,
@@ -37,7 +47,9 @@ export function fullReportText(r: AnalysisResult, response?: string): string {
   ];
   if (r.importantDates.length) parts.push("", "IMPORTANT DATES", datesText(r));
   if (r.actionItems.length) parts.push("", "ACTION ITEMS", actionsText(r));
-  if (r.consequences.length) parts.push("", "CONSEQUENCES", ...r.consequences.map((c) => `- ${c.description}`));
+  if (r.consequences.length) {
+    parts.push("", "CONSEQUENCES", ...r.consequences.map((c) => `- ${c.kind === "PossibleImplication" ? "[Possible implication, not stated] " : ""}${c.description}`));
+  }
   if (r.suggestedNextStep) parts.push("", "SUGGESTED NEXT STEP", r.suggestedNextStep);
   const draft = response ?? r.suggestedResponse;
   if (draft) parts.push("", "SUGGESTED RESPONSE (draft, not sent)", draft);

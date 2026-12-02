@@ -1,4 +1,4 @@
-import { MAX_FILE_BYTES, MAX_TEXT_CHARACTERS } from "@/lib/configuration";
+import { MAX_FILE_BYTES, MAX_TEXT_CHARACTERS, SUPPORTED_FILE_TYPES, SUPPORTED_FORMATS_LABEL, type SupportedFileType } from "@/lib/configuration";
 import type { AnalysisInput } from "@/types/analysis";
 
 export function formatBytes(bytes: number): string {
@@ -7,10 +7,19 @@ export function formatBytes(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
+export function detectFileType(file: File): SupportedFileType | null {
+  const name = file.name.toLowerCase();
+  const type = file.type.toLowerCase();
+  return (
+    SUPPORTED_FILE_TYPES.find(
+      (t) => t.extensions.some((e) => name.endsWith(e)) && (type === "" || t.mimeTypes.includes(type)),
+    ) ?? null
+  );
+}
+
 export function validateFile(file: File): string | null {
-  const isPdf = file.name.toLowerCase().endsWith(".pdf") && (file.type === "" || file.type === "application/pdf");
-  if (!isPdf) return "Only PDF files are supported. Please choose a .pdf file or paste the text instead.";
-  if (file.size === 0) return "This file is empty. Please choose a different PDF.";
+  if (!detectFileType(file)) return `This file type isn't supported. Please choose a ${SUPPORTED_FORMATS_LABEL} file, or paste the text instead.`;
+  if (file.size === 0) return "This file is empty. Please choose a different file.";
   if (file.size > MAX_FILE_BYTES) {
     return `This file is ${formatBytes(file.size)}. The maximum size is ${formatBytes(MAX_FILE_BYTES)}.`;
   }
@@ -27,7 +36,7 @@ export function validateText(text: string): string | null {
 
 export function validateInput(input: AnalysisInput): string | null {
   if (input.mode === "file") {
-    if (!input.file) return "Choose a PDF to continue.";
+    if (!input.file) return "Choose a document to continue.";
     return validateFile(input.file);
   }
   return validateText(input.text);

@@ -19,6 +19,14 @@ internal static class TestHelpers
         return new FormFile(stream, 0, bytes.Length, "file", name) { Headers = new HeaderDictionary(), ContentType = contentType };
     }
 
+    public static byte[] PngBytes() => [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 0];
+
+    public static IFormFile File(byte[] bytes, string name, string contentType)
+    {
+        var stream = new MemoryStream(bytes);
+        return new FormFile(stream, 0, bytes.Length, "file", name) { Headers = new HeaderDictionary(), ContentType = contentType };
+    }
+
     public static byte[] BuildPdf(params string[] pageTexts)
     {
         var builder = new PdfDocumentBuilder();
@@ -65,5 +73,25 @@ internal sealed class FakeLanguageModel(string response) : ILanguageModelClient
 
 internal sealed class FakeExtractor(ExtractedDocument document) : IDocumentTextExtractor
 {
-    public ExtractedDocument ExtractFromPdf(Stream pdfStream) => document;
+    public Task<ExtractedDocument> ExtractAsync(Stream stream, DocumentFileKind kind, CancellationToken cancellationToken) => Task.FromResult(document);
+}
+
+internal sealed class FakeOcrClient(IReadOnlyList<OcrPage>? pages = null, Exception? failure = null) : IOcrClient
+{
+    public int Calls { get; private set; }
+    public IReadOnlyCollection<int>? LastPages { get; private set; }
+    public string? LastContentType { get; private set; }
+
+    public Task<IReadOnlyList<OcrPage>> ReadAsync(byte[] content, string contentType, IReadOnlyCollection<int>? requested, CancellationToken cancellationToken)
+    {
+        Calls++;
+        LastPages = requested;
+        LastContentType = contentType;
+        if (failure is not null)
+        {
+            throw failure;
+        }
+
+        return Task.FromResult(pages ?? []);
+    }
 }

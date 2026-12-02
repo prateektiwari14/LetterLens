@@ -15,7 +15,7 @@ import { ClipboardList, FileUp } from "lucide-react";
 import { useState } from "react";
 
 const TABS: { mode: InputMode; label: string; icon: typeof FileUp }[] = [
-  { mode: "file", label: "Upload PDF", icon: FileUp },
+  { mode: "file", label: "Upload document", icon: FileUp },
   { mode: "text", label: "Paste document text", icon: ClipboardList },
 ];
 

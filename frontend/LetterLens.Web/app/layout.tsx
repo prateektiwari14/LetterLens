@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { AnalysisProvider } from "@/hooks/useAnalysis";
+import { ChatProvider } from "@/hooks/useChat";
+import { CompareProvider } from "@/hooks/useCompare";
 import { AppShell } from "@/components/AppShell";
 import "./globals.css";
 
@@ -18,7 +20,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="min-h-full">
         <AnalysisProvider>
-          <AppShell>{children}</AppShell>
+          <ChatProvider>
+            <CompareProvider>
+              <AppShell>{children}</AppShell>
+            </CompareProvider>
+          </ChatProvider>
         </AnalysisProvider>
       </body>
     </html>

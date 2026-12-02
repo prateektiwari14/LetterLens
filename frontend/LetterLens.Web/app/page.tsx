@@ -1,7 +1,7 @@
 "use client";
 
 import { AnalysisLoading } from "@/components/AnalysisLoading";
-import { AnalysisResults } from "@/components/AnalysisResults";
+import { UnderstandResults } from "@/components/UnderstandResults";
 import { DocumentWorkspace } from "@/components/DocumentWorkspace";
 import { ErrorMessage } from "@/components/ErrorMessage";
 import { useAnalysis } from "@/hooks/useAnalysis";
@@ -18,16 +18,16 @@ const QUESTIONS = [
 export default function HomePage() {
   const { status, error, cancel, dismissError, analyze } = useAnalysis();
 
-  if (status === "done") return <AnalysisResults />;
+  if (status === "done") return <UnderstandResults />;
 
   return (
     <div className="mx-auto max-w-3xl">
       <div className="mb-8">
         <h1 className="text-3xl font-bold tracking-tight text-primary sm:text-4xl">
-          Understand your documents. Know what to do next.
+          Understand your documents.
         </h1>
         <p className="mt-3 text-base text-muted sm:text-lg">
-          Upload a document and let LetterLens explain it in simple language, highlight important deadlines and help you decide your next step.
+          Upload a document, scan or photo and let LetterLens explain what it says in simple language — with dates, conditions and the evidence behind them. Then ask follow-up questions or compare it with other documents.
         </p>
       </div>
 

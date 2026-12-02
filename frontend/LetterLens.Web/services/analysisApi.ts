@@ -1,6 +1,16 @@
 import { postForm } from "@/services/apiClient";
 import { ApiError } from "@/types/apiErrors";
-import type { ActionItem, AnalysisInput, AnalysisResult, Consequence, ImportantDate, Level } from "@/types/analysis";
+import type {
+  ActionItem,
+  AnalysisInput,
+  ConditionOrObligation,
+  AnalysisResult,
+  Consequence,
+  EvidenceReference,
+  ExtractionInfo,
+  ImportantDate,
+  Level,
+} from "@/types/analysis";
 
 const LEVELS: Level[] = ["high", "medium", "low"];
 
@@ -12,10 +22,40 @@ function unexpected(): ApiError {
   });
 }
 
-const str = (v: unknown): string | null => (typeof v === "string" && v.trim() ? v : null);
+export const str = (v: unknown): string | null => (typeof v === "string" && v.trim() ? v : null);
 const level = (v: unknown): Level => (LEVELS.includes(v as Level) ? (v as Level) : "low");
-const page = (v: unknown): number | null => (typeof v === "number" && Number.isInteger(v) && v > 0 ? v : null);
-const arr = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
+export const page = (v: unknown): number | null => (typeof v === "number" && Number.isInteger(v) && v > 0 ? v : null);
+export const arr = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
+const optLevel = (v: unknown): Level | null => {
+  const s = typeof v === "string" ? v.trim().toLowerCase() : "";
+  return LEVELS.includes(s as Level) ? (s as Level) : null;
+};
+export const strings = (v: unknown): string[] => arr(v).filter((u): u is string => typeof u === "string" && u.trim() !== "");
+
+export function adaptExtraction(v: unknown): ExtractionInfo | null {
+  if (typeof v !== "object" || v === null) return null;
+  const o = v as Record<string, unknown>;
+  const method = str(o.method);
+  if (!method) return null;
+  return {
+    method,
+    pageCount: typeof o.pageCount === "number" ? o.pageCount : 0,
+    pages: arr(o.pages).flatMap((p) => {
+      const q = p as Record<string, unknown>;
+      const n = page(q?.pageNumber);
+      return n
+        ? [{
+            pageNumber: n,
+            method: str(q.method) ?? "",
+            confidence: typeof q.confidence === "number" ? q.confidence : null,
+            lowConfidence: q.lowConfidence === true,
+            characterCount: typeof q.characterCount === "number" ? q.characterCount : 0,
+          }]
+        : [];
+    }),
+    warnings: strings(o.warnings),
+  };
+}
 
 /** Defensive adapter: guarantees the shape the UI relies on without altering the backend contract. */
 export function adaptAnalysis(raw: unknown): AnalysisResult {
@@ -36,6 +76,9 @@ export function adaptAnalysis(raw: unknown): AnalysisResult {
           evidence: str(o.evidence),
           pageNumber: page(o.pageNumber),
           confidence: level(o.confidence),
+          dateType: str(o.dateType),
+          confidenceNote: str(o.confidenceNote),
+          needsVerification: o.needsVerification === true,
         }]
       : [];
   });
@@ -50,6 +93,9 @@ export function adaptAnalysis(raw: unknown): AnalysisResult {
           evidence: str(o.evidence),
           pageNumber: page(o.pageNumber),
           priority: level(o.priority),
+          reason: str(o.reason),
+          actionType: o.actionType === "ExplicitRequirement" ? "ExplicitRequirement" : "SuggestedAction",
+          dueDate: str(o.dueDate),
         }]
       : [];
   });
@@ -57,10 +103,34 @@ export function adaptAnalysis(raw: unknown): AnalysisResult {
   const consequences: Consequence[] = arr(r.consequences).flatMap((c) => {
     const o = c as Record<string, unknown>;
     const description = str(o?.description);
-    return description ? [{ description, evidence: str(o.evidence) }] : [];
+    return description
+      ? [{
+          description,
+          evidence: str(o.evidence),
+          kind: o.kind === "Stated" || o.kind === "PossibleImplication" ? o.kind : null,
+          pageNumber: page(o.pageNumber),
+        }]
+      : [];
+  });
+
+  const evidenceReferences: EvidenceReference[] = arr(r.evidenceReferences).flatMap((e) => {
+    const o = e as Record<string, unknown>;
+    const excerpt = str(o?.excerpt);
+    return excerpt ? [{ pageNumber: page(o.pageNumber), excerpt }] : [];
+  });
+
+  const conditionsAndObligations: ConditionOrObligation[] = arr(r.conditionsAndObligations).flatMap((c) => {
+    const o = c as Record<string, unknown>;
+    const description = str(o?.description);
+    return description
+      ? [{ description, kind: str(o.kind), evidence: str(o.evidence), pageNumber: page(o.pageNumber) }]
+      : [];
   });
 
   return {
+    keyInformation: strings(r.keyInformation),
+    conditionsAndObligations,
+    documentText: str(r.documentText),
     documentType: str(r.documentType) ?? "Document",
     sender: str(r.sender),
     originalLanguage: str(r.originalLanguage) ?? "Unknown",
@@ -72,8 +142,13 @@ export function adaptAnalysis(raw: unknown): AnalysisResult {
     consequences,
     suggestedNextStep: str(r.suggestedNextStep),
     suggestedResponse: str(r.suggestedResponse),
-    uncertainties: arr(r.uncertainties).filter((u): u is string => typeof u === "string" && u.trim() !== ""),
+    uncertainties: strings(r.uncertainties),
     disclaimer: str(r.disclaimer) ?? "This explanation is AI-generated and is not legal, tax or financial advice.",
+    recipient: str(r.recipient),
+    attentionLevel: optLevel(r.attentionLevel),
+    requiresAction: r.requiresAction === true,
+    evidenceReferences,
+    extraction: adaptExtraction(r.extraction),
   };
 }
 
